@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #08050d;
+  --bg-secondary: #100817;
+  --deep-purple: #210b39;
+  --electric-violet: #8500f5;
+  --bright-purple: #a020f0;
+  --celestial-gold: #f4c76a;
+  --text-primary: #ffffff;
+  --text-secondary: #b9b3c3;
+  --border-subtle: #30223d;
+  --purple-glow: rgba(133, 0, 245, 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #08050d;
+  color: #ffffff;
+}
+
+section[id] {
+  scroll-margin-top: 72px;
+}
+
+body {
+  background-color: #08050d;
+  color: #ffffff;
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.font-sans-body {
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+}
+
+/* Custom subtle cosmic scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08050d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #30223d;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8500f5;
+}
+
+/* Editorial selection color */
+::selection {
+  background: rgba(133, 0, 245, 0.45);
+  color: #ffffff;
+}
+
+/* Primary CTA glow */
+.btn-violet-glow {
+  background: linear-gradient(135deg, #8500f5 0%, #a020f0 100%);
+  box-shadow: 0 0 28px rgba(133, 0, 245, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-violet-glow:hover {
+  box-shadow: 0 0 40px rgba(160, 32, 240, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  filter: brightness(1.06);
+}
+
+.cosmic-card {
+  background: linear-gradient(160deg, rgba(22, 11, 34, 0.92) 0%, rgba(16, 8, 23, 0.96) 100%);
+  border: 1px solid #30223d;
+}
+
+.cosmic-card-hover {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.cosmic-card-hover:hover {
+  border-color: rgba(160, 32, 240, 0.55);
+  box-shadow: 0 18px 45px -16px rgba(133, 0, 245, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
