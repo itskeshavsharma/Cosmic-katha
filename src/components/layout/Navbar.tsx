@@ -46,17 +46,31 @@ export function Navbar() {
     };
   }, []);
 
-  const handleLinkClick = () => {
+  const handleMobileNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    e.preventDefault();
+    const targetId = href.replace(/^#/, "");
     setMobileOpen(false);
+    setActiveId(href);
+
+    // Wait briefly so drawer collapse doesn't cancel mobile anchor scroll
+    window.setTimeout(() => {
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState(null, "", href);
+      }
+    }, 140);
   };
 
   return (
     <header
-      className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-[#30223D]/80 bg-[#08050D]/85 backdrop-blur-xl shadow-[0_8px_32px_rgba(8,5,13,0.75)]"
-          : "bg-transparent"
-      }`}
+      className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${scrolled
+        ? "border-b border-[#30223D]/80 bg-[#08050D]/85 backdrop-blur-xl shadow-[0_8px_32px_rgba(8,5,13,0.75)]"
+        : "bg-transparent"
+        }`}
     >
       <nav
         aria-label="Primary Navigation"
@@ -78,11 +92,10 @@ export function Navbar() {
               <li key={item.href} className="relative">
                 <a
                   href={item.href}
-                  className={`relative py-1.5 text-[13.5px] font-medium tracking-wide transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A020F0] rounded ${
-                    isActive
-                      ? "text-white"
-                      : "text-[#B9B3C3] hover:text-white"
-                  }`}
+                  className={`relative py-1.5 text-[13.5px] font-medium tracking-wide transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A020F0] rounded ${isActive
+                    ? "text-white"
+                    : "text-[#B9B3C3] hover:text-white"
+                    }`}
                 >
                   {item.label}
                   {isActive && (
@@ -139,12 +152,11 @@ export function Navbar() {
                   <a
                     key={item.href}
                     href={item.href}
-                    onClick={handleLinkClick}
-                    className={`rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-[#210B39]/70 text-white border border-[#30223D]"
-                        : "text-[#B9B3C3] hover:bg-[#100817] hover:text-white"
-                    }`}
+                    onClick={(e) => handleMobileNavClick(e, item.href)}
+                    className={`rounded-xl px-4 py-3 text-sm font-medium transition-colors ${isActive
+                      ? "bg-[#210B39]/70 text-white border border-[#30223D]"
+                      : "text-[#B9B3C3] hover:bg-[#100817] hover:text-white"
+                      }`}
                   >
                     {item.label}
                   </a>
@@ -152,7 +164,7 @@ export function Navbar() {
               })}
               <a
                 href="#book"
-                onClick={handleLinkClick}
+                onClick={(e) => handleMobileNavClick(e, "#book")}
                 className="btn-violet-glow mt-3 inline-flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white"
               >
                 Book a Reading

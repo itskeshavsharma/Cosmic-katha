@@ -15,30 +15,70 @@ import { Starfield } from "@/components/celestial/Starfield";
 
 export function HeroSection() {
   const cardStageRef = useRef<HTMLDivElement>(null);
+  const resetTimerRef = useRef<number | null>(null);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const springX = useSpring(mouseX, { stiffness: 120, damping: 18 });
-  const springY = useSpring(mouseY, { stiffness: 120, damping: 18 });
+  const springX = useSpring(mouseX, { stiffness: 150, damping: 18 });
+  const springY = useSpring(mouseY, { stiffness: 150, damping: 18 });
 
-  const rotateY = useTransform(springX, [-0.5, 0.5], [-10, 10]);
-  const rotateX = useTransform(springY, [-0.5, 0.5], [10, -10]);
-  const translateX = useTransform(springX, [-0.5, 0.5], [-10, 10]);
-  const translateY = useTransform(springY, [-0.5, 0.5], [-10, 10]);
+  const rotateY = useTransform(springX, [-0.5, 0.5], [-16, 16]);
+  const rotateX = useTransform(springY, [-0.5, 0.5], [16, -16]);
+  const translateX = useTransform(springX, [-0.5, 0.5], [-12, 12]);
+  const translateY = useTransform(springY, [-0.5, 0.5], [-12, 12]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const updateTiltFromPoint = (clientX: number, clientY: number) => {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
     const rect = cardStageRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    const x = Math.max(-0.5, Math.min(0.5, (clientX - rect.left) / rect.width - 0.5));
+    const y = Math.max(-0.5, Math.min(0.5, (clientY - rect.top) / rect.height - 0.5));
     mouseX.set(x);
     mouseY.set(y);
   };
 
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
+  const resetTilt = (delayMs = 0) => {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    if (delayMs > 0) {
+      resetTimerRef.current = window.setTimeout(() => {
+        mouseX.set(0);
+        mouseY.set(0);
+        resetTimerRef.current = null;
+      }, delayMs);
+    } else {
+      mouseX.set(0);
+      mouseY.set(0);
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    updateTiltFromPoint(e.clientX, e.clientY);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    updateTiltFromPoint(e.clientX, e.clientY);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    resetTilt(e.pointerType === "mouse" ? 0 : 450);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches[0]) {
+      updateTiltFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches[0]) {
+      updateTiltFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+    }
   };
 
   return (
@@ -110,13 +150,20 @@ export function HeroSection() {
           </div>
         </motion.div>
 
-        {/* Right Celestial Card Stage */}
+        {/* Right Celestial Card Stage — responsive to mouse, pointer, and touch */}
         <div
           ref={cardStageRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          className="relative flex items-center justify-center lg:col-span-6"
-          style={{ perspective: "1200px" }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => resetTilt(350)}
+          onPointerLeave={() => resetTilt(0)}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={() => resetTilt(450)}
+          onTouchCancel={() => resetTilt(350)}
+          className="relative flex touch-pan-y select-none items-center justify-center py-6 lg:col-span-6 lg:py-10"
+          style={{ perspective: "1100px" }}
         >
           {/* Rotating Zodiac Wheel backdrop */}
           <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -157,6 +204,7 @@ export function HeroSection() {
                 ease: "easeInOut",
               }}
               whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 1.02 }}
               className="relative drop-shadow-[0_28px_50px_rgba(8,5,13,0.9)]"
             >
               <Image
@@ -167,6 +215,7 @@ export function HeroSection() {
                 quality={100}
                 unoptimized
                 priority
+                draggable={false}
                 className="h-auto w-full select-none object-contain"
               />
             </motion.div>

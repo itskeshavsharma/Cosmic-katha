@@ -11,7 +11,7 @@ import {
   MessageCircle,
   Sparkles,
 } from "lucide-react";
-import { astrologyOfferings, tarotCategories } from "@/data/services";
+import { tarotCategories } from "@/data/services";
 import { siteConfig } from "@/data/siteConfig";
 import { SectionHeader } from "@/components/celestial/SectionShell";
 
@@ -25,16 +25,12 @@ export function BookingSection({
   onChangeCategory,
 }: BookingSectionProps) {
   const [name, setName] = useState("");
-  const [consultationMode, setConsultationMode] = useState<
-    "Online Consultation" | "In-Person Visit"
-  >("Online Consultation");
   const [details, setDetails] = useState("");
   const [copied, setCopied] = useState(false);
 
   const categoryOptions = useMemo(
     () => [
       ...tarotCategories.map((c) => c.title),
-      ...astrologyOfferings.map((a) => a.title),
       "General Inquiry / Undecided",
     ],
     []
@@ -49,15 +45,14 @@ export function BookingSection({
     return [
       `Namaste ${siteConfig.guideName} (${siteConfig.brandName}),`,
       ``,
-      `I would like to inquire about a consultation:`,
+      `I would like to inquire about an online consultation:`,
       `• Name: ${visitorName}`,
       `• Reading Category: ${chosenCategory}`,
-      `• Consultation Mode: ${consultationMode}`,
       `• Preferred Consultation Details: ${notes}`,
       ``,
       `Thank you.`,
     ].join("\n");
-  }, [name, selectedCategory, consultationMode, details, categoryOptions]);
+  }, [name, selectedCategory, details, categoryOptions]);
 
   const cleanedNumber = siteConfig.whatsappNumber.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${cleanedNumber}?text=${encodeURIComponent(
@@ -77,7 +72,7 @@ export function BookingSection({
   return (
     <section
       id="book"
-      className="relative overflow-hidden bg-[#08050D] py-20 sm:py-28"
+      className="relative overflow-hidden bg-[#100817] py-20 sm:py-28"
     >
       <div
         aria-hidden="true"
@@ -93,10 +88,10 @@ export function BookingSection({
           eyebrow="Book a Reading"
           title="Begin Your"
           highlight="Personal Session"
-          description="Available both online and in-person. Select your preferred reading category and mode, then send your inquiry directly to Ms. Preeti Sharma via WhatsApp."
+          description="Select your preferred reading category, share a few details, and send your inquiry directly to Ms. Preeti Sharma via WhatsApp."
         />
 
-        {/* Consultation Modes & Location Strip */}
+        {/* Consultation Info & Studio Location Strip */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -173,33 +168,6 @@ export function BookingSection({
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div>
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-[#F4C76A]">
-                Consultation Mode
-              </span>
-              <div className="grid grid-cols-2 gap-3">
-                {(["Online Consultation", "In-Person Visit"] as const).map(
-                  (mode) => {
-                    const active = consultationMode === mode;
-                    return (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setConsultationMode(mode)}
-                        className={`rounded-2xl border px-4 py-3 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A020F0] sm:text-sm ${
-                          active
-                            ? "border-[#A020F0] bg-[#210B39]/80 text-white shadow-[0_0_20px_rgba(133,0,245,0.28)]"
-                            : "border-[#30223D] bg-[#08050D]/80 text-[#B9B3C3] hover:border-[#A020F0]/50 hover:text-white"
-                        }`}
-                      >
-                        {mode}
-                      </button>
-                    );
-                  }
-                )}
-              </div>
             </div>
 
             <div>

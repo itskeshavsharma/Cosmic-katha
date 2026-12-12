@@ -32,7 +32,7 @@ export function GuideSection() {
   return (
     <section
       id="guide"
-      className="relative overflow-hidden bg-[#08050D] py-20 sm:py-28"
+      className="relative overflow-hidden bg-[#100817] py-20 sm:py-28"
     >
       <div
         aria-hidden="true"

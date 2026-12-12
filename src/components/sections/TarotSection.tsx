@@ -88,8 +88,7 @@ export function TarotSection({ onSelectCategory }: TarotSectionProps) {
             <p className="mt-3 max-w-2xl text-sm leading-[1.75] text-[#B9B3C3] sm:text-base">
               Whether you are standing at a crossroads or simply seeking quiet
               clarity, choose a proposed reading theme below to pre-fill your
-              consultation inquiry. Final formats and fees remain flexible and
-              editable.
+              consultation inquiry.
             </p>
           </div>
         </motion.div>
@@ -131,14 +130,7 @@ export function TarotSection({ onSelectCategory }: TarotSectionProps) {
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-[#30223D]/70 pt-4">
-                  <div className="mb-4 flex items-center justify-between text-xs text-[#B9B3C3]/80">
-                    <span>{item.durationPlaceholder}</span>
-                    <span className="text-[#F4C76A]/90">
-                      {item.pricePlaceholder}
-                    </span>
-                  </div>
-
+                <div className="mt-6 border-t border-[#30223D]/70 pt-5">
                   <a
                     href="#book"
                     onClick={() => onSelectCategory(item.title)}

@@ -8,7 +8,8 @@ const MAX_LOOP_SECONDS = 90; // Play up to 1:30, then repeat from 0:00
 export function AmbientMusicPlayer() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const userMutedRef = useRef(false);
-  const [isPlaying, setIsPlaying] = useState(false);
+  // Default state is Sound ON
+  const [isSoundOn, setIsSoundOn] = useState(true);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -16,39 +17,43 @@ export function AmbientMusicPlayer() {
 
     audio.volume = 0.28;
 
-    const tryPlay = async () => {
-      if (userMutedRef.current || !audioRef.current) return;
+    const tryStartPlayback = async () => {
+      if (userMutedRef.current || !audioRef.current) return false;
+      if (!audioRef.current.paused) return true;
       try {
         await audioRef.current.play();
-        setIsPlaying(true);
+        return true;
       } catch {
-        // Browser blocked autoplay until first user interaction
+        return false;
       }
     };
 
-    tryPlay();
+    tryStartPlayback();
 
-    const onFirstInteraction = async (e: Event) => {
+    // Unlock audio immediately on first gesture anywhere if browser blocked initial autoplay
+    const unlockEvents = ["pointerdown", "touchstart", "keydown", "click"] as const;
+
+    const handleUnlock = async (e: Event) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest('[data-music-toggle="true"]')) return;
-      if (userMutedRef.current || !audioRef.current) return;
+      if (userMutedRef.current) return;
 
-      if (audioRef.current.paused) {
-        try {
-          await audioRef.current.play();
-          setIsPlaying(true);
-        } catch {
-          // Ignore if still blocked
-        }
+      const started = await tryStartPlayback();
+      if (started) {
+        unlockEvents.forEach((evt) =>
+          window.removeEventListener(evt, handleUnlock, true)
+        );
       }
     };
 
-    window.addEventListener("pointerdown", onFirstInteraction, { once: true });
-    window.addEventListener("keydown", onFirstInteraction, { once: true });
+    unlockEvents.forEach((evt) =>
+      window.addEventListener(evt, handleUnlock, { capture: true, passive: true })
+    );
 
     return () => {
-      window.removeEventListener("pointerdown", onFirstInteraction);
-      window.removeEventListener("keydown", onFirstInteraction);
+      unlockEvents.forEach((evt) =>
+        window.removeEventListener(evt, handleUnlock, true)
+      );
     };
   }, []);
 
@@ -58,7 +63,7 @@ export function AmbientMusicPlayer() {
     if (audio.currentTime >= MAX_LOOP_SECONDS) {
       audio.currentTime = 0;
       if (!userMutedRef.current && audio.paused) {
-        audio.play().catch(() => {});
+        audio.play().catch(() => { });
       }
     }
   };
@@ -68,7 +73,7 @@ export function AmbientMusicPlayer() {
     if (!audio) return;
     audio.currentTime = 0;
     if (!userMutedRef.current) {
-      audio.play().catch(() => {});
+      audio.play().catch(() => { });
     }
   };
 
@@ -76,20 +81,20 @@ export function AmbientMusicPlayer() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (!audio.paused) {
+    if (isSoundOn) {
       audio.pause();
       userMutedRef.current = true;
-      setIsPlaying(false);
+      setIsSoundOn(false);
     } else {
       userMutedRef.current = false;
+      setIsSoundOn(true);
       try {
         if (audio.currentTime >= MAX_LOOP_SECONDS) {
           audio.currentTime = 0;
         }
         await audio.play();
-        setIsPlaying(true);
       } catch {
-        setIsPlaying(false);
+        // Armed for next interaction
       }
     }
   };
@@ -99,7 +104,8 @@ export function AmbientMusicPlayer() {
       <audio
         ref={audioRef}
         src="/audio/tarot-meditation.mp3"
-        preload="metadata"
+        autoPlay
+        preload="auto"
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleEnded}
       />
@@ -109,11 +115,11 @@ export function AmbientMusicPlayer() {
         type="button"
         data-music-toggle="true"
         onClick={toggleMute}
-        aria-label={isPlaying ? "Mute background music" : "Play background music"}
-        title={isPlaying ? "Mute sound" : "Play cosmic music"}
+        aria-label={isSoundOn ? "Mute background music" : "Unmute background music"}
+        title={isSoundOn ? "Mute sound" : "Turn sound on"}
         className="fixed right-3.5 bottom-3.5 z-50 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#30223D] bg-[#100817]/90 px-2.5 text-[10.5px] font-medium text-[#B9B3C3] shadow-[0_6px_20px_rgba(8,5,13,0.85)] backdrop-blur-md transition-all duration-200 hover:border-[#A020F0]/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C76A]"
       >
-        {isPlaying ? (
+        {isSoundOn ? (
           <>
             <Volume2 className="h-3 w-3 text-[#F4C76A]" aria-hidden="true" />
             <span>Sound</span>

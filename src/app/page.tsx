@@ -6,7 +6,6 @@ import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { TarotSection } from "@/components/sections/TarotSection";
-import { AstrologySection } from "@/components/sections/AstrologySection";
 import { GuideSection } from "@/components/sections/GuideSection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { BookingSection } from "@/components/sections/BookingSection";
@@ -25,7 +24,6 @@ export default function HomePage() {
         <HeroSection />
         <AboutSection />
         <TarotSection onSelectCategory={setSelectedCategory} />
-        <AstrologySection onSelectCategory={setSelectedCategory} />
         <GuideSection />
         <TestimonialsSection />
         <BookingSection
