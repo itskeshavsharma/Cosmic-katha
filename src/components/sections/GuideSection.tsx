@@ -5,30 +5,16 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ExternalLink, Feather, Heart, Instagram, Sparkles } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
+import { translations } from "@/data/translations";
+import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader } from "@/components/celestial/SectionShell";
 
-const PHILOSOPHY_PILLARS = [
-  {
-    icon: Feather,
-    title: "Calm & Grounded Clarity",
-    description:
-      "Readings are never meant to create fear or dependency. Each session centers on helping you see your options with steadiness and peace.",
-  },
-  {
-    icon: Heart,
-    title: "Personal, Attentive Presence",
-    description:
-      "Every conversation is approached with warmth, patience, and genuine listening—honoring your unique questions without judgment.",
-  },
-  {
-    icon: Sparkles,
-    title: "Reflective Spiritual Insight",
-    description:
-      "Tarot and astrology are offered as thoughtful mirrors for inner awareness, empowering you to move forward with conscious intention.",
-  },
-];
+const PILLAR_ICONS = [Feather, Heart, Sparkles];
 
 export function GuideSection() {
+  const { lang } = useLanguage();
+  const t = translations[lang].guide;
+
   return (
     <section
       id="guide"
@@ -42,10 +28,10 @@ export function GuideSection() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          eyebrow="Meet Your Guide"
-          title="The Heart Behind"
-          highlight="Cosmic Katha"
-          description="An intimate, personal space built on independent study, quiet intuition, and a sincere wish to help people find clarity."
+          eyebrow={t.eyebrow}
+          title={t.title}
+          highlight={t.highlight}
+          description={t.description}
         />
 
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
@@ -58,7 +44,6 @@ export function GuideSection() {
             className="mx-auto w-full max-w-md lg:col-span-5"
           >
             <div className="relative rounded-[2rem] border border-[#30223D] bg-[#100817] p-3 shadow-[0_24px_64px_rgba(8,5,13,0.95)]">
-              {/* Celestial gold corner accents */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-2 -right-2 h-6 w-6 rounded-full border border-[#F4C76A]/60 bg-[#08050D] shadow-[0_0_16px_rgba(244,199,106,0.45)]"
@@ -71,23 +56,23 @@ export function GuideSection() {
               <div className="relative aspect-square overflow-hidden rounded-[1.5rem] border border-[#30223D]/70">
                 <Image
                   src="/images/guide-portrait.jpg"
-                  alt={`${siteConfig.guideName} — Tarot Reader and Astrology Guide at Cosmic Katha`}
+                  alt={`${siteConfig.guideName} — Tarot Reader and Spiritual Guide at Cosmic Katha`}
                   width={1024}
                   height={1024}
                   className="h-full w-full object-cover object-top"
                 />
-                {/* Soft bottom vignette for nameplate legibility only */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#08050D]/90 via-[#08050D]/40 to-transparent"
                 />
                 <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between">
                   <div>
+                    {/* Guide name stays in English as requested */}
                     <p className="font-display text-2xl font-medium text-white">
                       {siteConfig.guideName}
                     </p>
                     <p className="text-xs tracking-wider uppercase text-[#F4C76A]">
-                      {siteConfig.guideRoleLabel}
+                      {t.roleLabel}
                     </p>
                   </div>
                 </div>
@@ -103,37 +88,30 @@ export function GuideSection() {
             transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#30223D] bg-[#100817] px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-[#B9B3C3]">
-              Personal Introduction
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#30223D] bg-[#08050D]/80 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-[#B9B3C3]">
+              {t.introBadge}
             </div>
 
             <h3 className="font-display mt-4 text-3xl font-normal leading-snug text-white sm:text-4xl">
-              “Guidance should feel like a{" "}
-              <span className="italic text-[#F4C76A]">warm conversation</span>,
-              never a performance.”
+              {t.quoteStart}
+              <span className="italic text-[#F4C76A]">{t.quoteHighlight}</span>
+              {t.quoteEnd}
             </h3>
 
             <div className="mt-5 space-y-4 text-sm leading-[1.8] text-[#B9B3C3] sm:text-base">
               <p>
-                Welcome to Cosmic Katha. My relationship with tarot and
-                astrology grew out of personal reflection—reading, questioning,
-                and slowly learning how quiet inner listening brings light to
-                uncertain seasons.
+                {t.bio1Prefix}
+                {t.bio1Rest}
               </p>
-              <p>
-                Rather than offering dramatic claims or rigid predictions, I
-                approach every reading as a gentle, collaborative exploration.
-                My focus is simple: to help you feel heard, gain thoughtful
-                perspective, and reconnect with your own inner clarity.
-              </p>
+              <p>{t.bio2}</p>
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {PHILOSOPHY_PILLARS.map((pillar) => {
-                const Icon = pillar.icon;
+              {t.pillars.map((pillar, idx) => {
+                const Icon = PILLAR_ICONS[idx] ?? Sparkles;
                 return (
                   <div
-                    key={pillar.title}
+                    key={idx}
                     className="cosmic-card rounded-2xl p-5"
                   >
                     <Icon
@@ -160,7 +138,7 @@ export function GuideSection() {
               >
                 <Instagram className="h-4 w-4 text-[#F4C76A]" aria-hidden="true" />
                 <span>
-                  See Our Tarot Work on Instagram ({siteConfig.socialLinks.instagramHandle})
+                  {t.instaPrefix} ({siteConfig.socialLinks.instagramHandle})
                 </span>
                 <ExternalLink className="h-3.5 w-3.5 text-[#B9B3C3]" aria-hidden="true" />
               </a>

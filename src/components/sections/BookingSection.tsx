@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { tarotCategories } from "@/data/services";
 import { siteConfig } from "@/data/siteConfig";
+import { translations } from "@/data/translations";
+import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader } from "@/components/celestial/SectionShell";
 
 interface BookingSectionProps {
@@ -25,35 +27,44 @@ export function BookingSection({
   selectedCategory,
   onChangeCategory,
 }: BookingSectionProps) {
+  const { lang } = useLanguage();
+  const t = translations[lang].booking;
+
   const [name, setName] = useState("");
   const [details, setDetails] = useState("");
   const [copied, setCopied] = useState(false);
 
   const categoryOptions = useMemo(
     () => [
-      ...tarotCategories.map((c) => c.title),
-      "General Inquiry / Undecided",
+      ...tarotCategories.map((c) => ({
+        id: c.id,
+        label: lang === "hi" ? c.titleHi : c.title,
+      })),
+      { id: "general-inquiry", label: t.generalOption },
     ],
-    []
+    [lang, t.generalOption]
   );
 
+  const selectedLabel = useMemo(() => {
+    const match = categoryOptions.find((opt) => opt.id === selectedCategory);
+    return match ? match.label : categoryOptions[0].label;
+  }, [categoryOptions, selectedCategory]);
+
   const formattedMessage = useMemo(() => {
-    const visitorName = name.trim() || "[Your Name]";
-    const chosenCategory = selectedCategory || categoryOptions[0];
-    const notes =
-      details.trim() || "I would love to know your available consultation slots.";
+    const visitorName = name.trim() || t.msgDefaultName;
+    const notes = details.trim() || t.msgDefaultNotes;
 
     return [
-      `Namaste ${siteConfig.guideName} (${siteConfig.brandName}),`,
+      `${t.msgGreeting} ${siteConfig.guideName} (${siteConfig.brandName}),`,
       ``,
-      `I would like to inquire about an online consultation:`,
-      `• Name: ${visitorName}`,
-      `• Reading Category: ${chosenCategory}`,
-      `• Preferred Consultation Details: ${notes}`,
+      t.msgIntro,
+      `• ${t.msgName}: ${visitorName}`,
+      `• ${t.msgCategory}: ${selectedLabel}`,
+      `• ${t.msgDetails}: ${notes}`,
       ``,
-      `Thank you.`,
+      t.msgClosing,
     ].join("\n");
-  }, [name, selectedCategory, details, categoryOptions]);
+  }, [name, selectedLabel, details, t]);
 
   const cleanedNumber = siteConfig.whatsappNumber.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${cleanedNumber}?text=${encodeURIComponent(
@@ -86,10 +97,10 @@ export function BookingSection({
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          eyebrow="Book a Reading"
-          title="Begin Your"
-          highlight="Personal Session"
-          description="Select your preferred reading category, share a few details, and send your inquiry directly to Ms. Preeti Sharma via WhatsApp."
+          eyebrow={t.eyebrow}
+          title={t.title}
+          highlight={t.highlight}
+          description={`${t.descriptionPrefix}${siteConfig.guideName}${t.descriptionSuffix}`}
         />
 
         {/* Consultation Info, Instagram & Studio Location Strip */}
@@ -106,11 +117,10 @@ export function BookingSection({
             </div>
             <div>
               <h3 className="font-display text-xl font-medium text-white">
-                Online Consultations
+                {t.onlineTitle}
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[#B9B3C3]">
-                Connect comfortably from anywhere via phone, video call, or
-                guided WhatsApp consultation.
+                {t.onlineDesc}
               </p>
             </div>
           </div>
@@ -127,7 +137,7 @@ export function BookingSection({
             <div className="flex-1">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-xl font-medium text-white transition-colors group-hover:text-[#F4C76A]">
-                  Instagram Work
+                  {t.instaTitle}
                 </h3>
                 <ExternalLink
                   className="h-4 w-4 text-[#F4C76A] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -135,7 +145,7 @@ export function BookingSection({
                 />
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#B9B3C3]">
-                Explore readings, insights, and tarot work on{" "}
+                {t.instaDescPrefix}
                 <span className="text-[#F4C76A]">
                   {siteConfig.socialLinks.instagramHandle}
                 </span>
@@ -156,7 +166,7 @@ export function BookingSection({
             <div className="flex-1">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-xl font-medium text-white transition-colors group-hover:text-[#F4C76A]">
-                  In-Person Studio Visit
+                  {t.studioTitle}
                 </h3>
                 <ExternalLink
                   className="h-4 w-4 text-[#F4C76A] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -164,8 +174,7 @@ export function BookingSection({
                 />
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#B9B3C3]">
-                Open the pinned studio location on Google Maps for in-person
-                sessions by appointment.
+                {t.studioDesc}
               </p>
             </div>
           </a>
@@ -184,7 +193,7 @@ export function BookingSection({
                 htmlFor="booking-category"
                 className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-[#F4C76A]"
               >
-                Reading Category
+                {t.categoryLabel}
               </label>
               <select
                 id="booking-category"
@@ -193,8 +202,12 @@ export function BookingSection({
                 className="w-full rounded-2xl border border-[#30223D] bg-[#08050D]/90 px-4 py-3.5 text-sm text-white transition-colors focus:border-[#A020F0] focus:outline-none focus:ring-2 focus:ring-[#8500F5]/40"
               >
                 {categoryOptions.map((option) => (
-                  <option key={option} value={option} className="bg-[#100817]">
-                    {option}
+                  <option
+                    key={option.id}
+                    value={option.id}
+                    className="bg-[#100817]"
+                  >
+                    {option.label}
                   </option>
                 ))}
               </select>
@@ -205,14 +218,14 @@ export function BookingSection({
                 htmlFor="booking-name"
                 className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-[#F4C76A]"
               >
-                Your Name
+                {t.nameLabel}
               </label>
               <input
                 id="booking-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Enter your name"
+                placeholder={t.namePlaceholder}
                 className="w-full rounded-2xl border border-[#30223D] bg-[#08050D]/90 px-4 py-3.5 text-sm text-white placeholder-[#B9B3C3]/45 transition-colors focus:border-[#A020F0] focus:outline-none focus:ring-2 focus:ring-[#8500F5]/40"
               />
             </div>
@@ -222,14 +235,14 @@ export function BookingSection({
                 htmlFor="booking-details"
                 className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-[#F4C76A]"
               >
-                Preferred Consultation Details
+                {t.detailsLabel}
               </label>
               <textarea
                 id="booking-details"
                 rows={4}
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                placeholder="Share your preferred day/time or brief context for your reading..."
+                placeholder={t.detailsPlaceholder}
                 className="w-full resize-none rounded-2xl border border-[#30223D] bg-[#08050D]/90 px-4 py-3.5 text-sm leading-relaxed text-white placeholder-[#B9B3C3]/45 transition-colors focus:border-[#A020F0] focus:outline-none focus:ring-2 focus:ring-[#8500F5]/40"
               />
             </div>
@@ -240,7 +253,7 @@ export function BookingSection({
               <div className="mb-3 flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#F4C76A]">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Message Preview
+                  {t.previewLabel}
                 </span>
                 <button
                   type="button"
@@ -250,12 +263,12 @@ export function BookingSection({
                   {copied ? (
                     <>
                       <Check className="h-3 w-3 text-[#F4C76A]" />
-                      Copied
+                      {t.copied}
                     </>
                   ) : (
                     <>
                       <Copy className="h-3 w-3" />
-                      Copy
+                      {t.copy}
                     </>
                   )}
                 </button>
@@ -274,11 +287,11 @@ export function BookingSection({
                 className="btn-violet-glow inline-flex w-full items-center justify-center gap-2.5 rounded-full px-6 py-4 text-sm font-semibold tracking-wide text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C76A]"
               >
                 <MessageCircle className="h-4.5 w-4.5" aria-hidden="true" />
-                <span>Book via WhatsApp</span>
+                <span>{t.whatsappCta}</span>
               </a>
 
               <p className="mt-3 text-center text-xs leading-relaxed text-[#B9B3C3]">
-                WhatsApp:{" "}
+                {t.whatsappLabel}{" "}
                 <span className="font-medium text-[#F4C76A]">
                   {siteConfig.whatsappDisplay}
                 </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -14,25 +15,27 @@ import { tarotCategories } from "@/data/services";
 
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string>(
-    tarotCategories[0].title
+    tarotCategories[0].id
   );
 
   return (
-    <div className="relative min-h-screen bg-[#08050D] text-white">
-      <Navbar />
-      <main>
-        <HeroSection />
-        <AboutSection />
-        <TarotSection onSelectCategory={setSelectedCategory} />
-        <GuideSection />
-        <TestimonialsSection />
-        <BookingSection
-          selectedCategory={selectedCategory}
-          onChangeCategory={setSelectedCategory}
-        />
-      </main>
-      <Footer />
-      <AmbientMusicPlayer />
-    </div>
+    <LanguageProvider>
+      <div className="relative min-h-screen bg-[#08050D] text-white">
+        <Navbar />
+        <main>
+          <HeroSection />
+          <AboutSection />
+          <TarotSection onSelectCategory={setSelectedCategory} />
+          <GuideSection />
+          <TestimonialsSection />
+          <BookingSection
+            selectedCategory={selectedCategory}
+            onChangeCategory={setSelectedCategory}
+          />
+        </main>
+        <Footer />
+        <AmbientMusicPlayer />
+      </div>
+    </LanguageProvider>
   );
 }

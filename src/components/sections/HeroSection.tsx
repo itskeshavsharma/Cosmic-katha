@@ -9,11 +9,15 @@ import {
   useTransform,
 } from "framer-motion";
 import { Sparkles, ArrowRight } from "lucide-react";
-import { siteConfig } from "@/data/siteConfig";
+import { translations } from "@/data/translations";
+import { useLanguage } from "@/context/LanguageContext";
 import { ZodiacWheel } from "@/components/celestial/ZodiacWheel";
 import { Starfield } from "@/components/celestial/Starfield";
 
 export function HeroSection() {
+  const { lang } = useLanguage();
+  const t = translations[lang].hero;
+
   const cardStageRef = useRef<HTMLDivElement>(null);
   const resetTimerRef = useRef<number | null>(null);
 
@@ -35,8 +39,14 @@ export function HeroSection() {
     }
     const rect = cardStageRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const x = Math.max(-0.5, Math.min(0.5, (clientX - rect.left) / rect.width - 0.5));
-    const y = Math.max(-0.5, Math.min(0.5, (clientY - rect.top) / rect.height - 0.5));
+    const x = Math.max(
+      -0.5,
+      Math.min(0.5, (clientX - rect.left) / rect.width - 0.5)
+    );
+    const y = Math.max(
+      -0.5,
+      Math.min(0.5, (clientY - rect.top) / rect.height - 0.5)
+    );
     mouseX.set(x);
     mouseY.set(y);
   };
@@ -116,20 +126,22 @@ export function HeroSection() {
         >
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#30223D] bg-[#100817]/85 px-4 py-1.5 text-xs font-medium tracking-wide text-[#B9B3C3] backdrop-blur-md shadow-[0_0_20px_rgba(33,11,57,0.5)]">
             <Sparkles className="h-3.5 w-3.5 text-[#F4C76A]" aria-hidden="true" />
-            <span>{siteConfig.heroBadge}</span>
+            <span>{t.badge}</span>
           </div>
 
-          <h1 className="font-display text-[2.65rem] font-normal leading-[1.06] tracking-[-0.015em] text-white sm:text-[3.5rem] lg:text-[4.15rem] xl:text-[4.55rem]">
-            Guided by{" "}
-            <span className="italic font-light text-[#F4C76A]">stars</span>,
-            <br className="hidden sm:inline" /> illuminated by{" "}
+          <h1 className="font-display text-[2.65rem] font-normal leading-[1.12] tracking-[-0.015em] text-white sm:text-[3.5rem] lg:text-[4.15rem] xl:text-[4.55rem]">
+            {t.headlineStart}
+            <span className="italic font-light text-[#F4C76A]">
+              {t.headlineGold}
+            </span>
+            {t.headlineMid}
             <span className="bg-gradient-to-r from-white via-[#F4C76A] to-[#B9B3C3] bg-clip-text text-transparent">
-              tarot insight
+              {t.headlineGradient}
             </span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-sm leading-[1.75] text-[#B9B3C3] sm:text-base lg:mx-0 lg:text-[17px]">
-            {siteConfig.heroDescription}
+            {t.description}
           </p>
 
           <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
@@ -137,7 +149,7 @@ export function HeroSection() {
               href="#book"
               className="btn-violet-glow inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold tracking-wide text-white sm:w-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C76A]"
             >
-              <span>Book a Reading</span>
+              <span>{t.bookCta}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
 
@@ -145,7 +157,7 @@ export function HeroSection() {
               href="#tarot"
               className="inline-flex w-full items-center justify-center rounded-full border border-[#30223D] bg-[#100817]/75 px-7 py-3.5 text-sm font-medium tracking-wide text-white backdrop-blur-md transition-all duration-300 hover:border-[#A020F0]/70 hover:bg-[#210B39]/60 sm:w-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A020F0]"
             >
-              Explore Readings
+              {t.exploreCta}
             </a>
           </div>
         </motion.div>
@@ -182,7 +194,7 @@ export function HeroSection() {
             style={{ background: "rgba(133, 0, 245, 0.35)" }}
           />
 
-          {/* Floating mouse-responsive supplied tarot cards */}
+          {/* Floating touch- & mouse-responsive supplied tarot cards */}
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

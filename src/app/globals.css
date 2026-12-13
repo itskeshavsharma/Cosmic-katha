@@ -26,18 +26,18 @@ section[id] {
 body {
   background-color: #08050d;
   color: #ffffff;
-  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-manrope), var(--font-devanagari), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .font-display {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-devanagari), Georgia, serif;
 }
 
 .font-sans-body {
-  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-manrope), var(--font-devanagari), system-ui, -apple-system, sans-serif;
 }
 
 /* Custom subtle cosmic scrollbar */

@@ -3,32 +3,16 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { BookOpen, Compass, HeartHandshake, Sparkles } from "lucide-react";
+import { translations } from "@/data/translations";
+import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader } from "@/components/celestial/SectionShell";
 
-const STORY_CHAPTERS = [
-  {
-    icon: Sparkles,
-    label: "Curiosity & Inner Inquiry",
-    text: "Her path began quietly—with a personal longing to understand herself, her inner patterns, and the deeper currents beneath everyday life.",
-  },
-  {
-    icon: BookOpen,
-    label: "Independent Study & Reflection",
-    text: "Through years of self-directed exploration, reading numerous books, and reflecting on timeless spiritual traditions, her understanding grew steadily and organically.",
-  },
-  {
-    icon: Compass,
-    label: "A Deepening Passion",
-    text: "What started as quiet curiosity evolved into a heartfelt devotion to tarot symbolism and astrology as languages of awareness and timing.",
-  },
-  {
-    icon: HeartHandshake,
-    label: "Guiding Others with Care",
-    text: "In time, she chose to share this learning—offering calm, grounded readings that help others pause, reflect, and find their own clarity.",
-  },
-];
+const CHAPTER_ICONS = [Sparkles, BookOpen, Compass, HeartHandshake];
 
 export function AboutSection() {
+  const { lang } = useLanguage();
+  const t = translations[lang].about;
+
   return (
     <section
       id="about"
@@ -46,14 +30,14 @@ export function AboutSection() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          eyebrow="Our Story"
-          title="Born from Quiet"
-          highlight="Curiosity"
-          description="Cosmic Katha is rooted in self-discovery, patient study, and the gentle intention to hold a grounded space for others."
+          eyebrow={t.eyebrow}
+          title={t.title}
+          highlight={t.highlight}
+          description={t.description}
         />
 
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Left Atmospheric Story Frame (ready for future personal photos) */}
+          {/* Left Atmospheric Story Frame */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -68,10 +52,9 @@ export function AboutSection() {
                 style={{ background: "rgba(133, 0, 245, 0.25)" }}
               />
 
-              {/* Delicate constellation SVG motif */}
               <div className="mb-8 flex items-center justify-between">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F4C76A]">
-                  The Journey Within
+                  {t.cardLabel}
                 </span>
                 <svg
                   width="54"
@@ -95,32 +78,26 @@ export function AboutSection() {
               </div>
 
               <blockquote className="font-display text-2xl font-normal italic leading-relaxed text-white sm:text-[1.75rem]">
-                “Before offering guidance to anyone else, I first had to learn
-                how to listen to my own questions with patience and honesty.”
+                {t.quote}
               </blockquote>
 
               <p className="mt-6 text-sm leading-[1.8] text-[#B9B3C3]">
-                This journey did not begin as a profession—it began with reading
-                late into quiet evenings, exploring spiritual philosophies, and
-                gradually discovering how tarot and astrology mirror the human
-                experience.
+                {t.cardBody}
               </p>
 
-              {/* Reserved subtle photo slot indicator for future images */}
               <div className="mt-8 rounded-2xl border border-dashed border-[#30223D] bg-[#08050D]/60 px-4 py-3 text-xs text-[#B9B3C3]/80">
-                Personal study &amp; behind-the-scenes photographs can be placed
-                here whenever you are ready to add them.
+                {t.photoNote}
               </div>
             </div>
           </motion.div>
 
           {/* Right Narrative Chapters */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7">
-            {STORY_CHAPTERS.map((chapter, idx) => {
-              const Icon = chapter.icon;
+            {t.chapters.map((chapter, idx) => {
+              const Icon = CHAPTER_ICONS[idx] ?? Sparkles;
               return (
                 <motion.div
-                  key={chapter.label}
+                  key={idx}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}

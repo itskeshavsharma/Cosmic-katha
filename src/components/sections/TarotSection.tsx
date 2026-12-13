@@ -13,10 +13,12 @@ import {
   Wand2,
 } from "lucide-react";
 import { tarotCategories, TarotCategory } from "@/data/services";
+import { translations } from "@/data/translations";
+import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader } from "@/components/celestial/SectionShell";
 
 interface TarotSectionProps {
-  onSelectCategory: (categoryTitle: string) => void;
+  onSelectCategory: (categoryId: string) => void;
 }
 
 const SYMBOL_ICONS: Record<TarotCategory["symbol"], React.ElementType> = {
@@ -29,6 +31,9 @@ const SYMBOL_ICONS: Record<TarotCategory["symbol"], React.ElementType> = {
 };
 
 export function TarotSection({ onSelectCategory }: TarotSectionProps) {
+  const { lang } = useLanguage();
+  const t = translations[lang].tarot;
+
   return (
     <section
       id="tarot"
@@ -42,10 +47,10 @@ export function TarotSection({ onSelectCategory }: TarotSectionProps) {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          eyebrow="Tarot Reading"
-          title="Sacred Reflections"
-          highlight="Through the Cards"
-          description="Explore our proposed tarot reading themes below. Each session focus is fully customizable and editable until confirmed."
+          eyebrow={t.eyebrow}
+          title={t.title}
+          highlight={t.highlight}
+          description={t.description}
         />
 
         {/* Featured supplied tarot artwork showcase strip */}
@@ -77,26 +82,28 @@ export function TarotSection({ onSelectCategory }: TarotSectionProps) {
 
           <div className="text-center lg:col-span-8 lg:text-left">
             <span className="inline-block rounded-full border border-[#30223D] bg-[#210B39]/60 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F4C76A]">
-              Intuitive &amp; Unhurried Sessions
+              {t.showcaseBadge}
             </span>
             <h3 className="font-display mt-3 text-2xl font-normal text-white sm:text-3xl">
-              Every spread is held in{" "}
+              {t.showcaseTitleStart}
               <span className="italic text-[#F4C76A]">
-                confidentiality and warmth
+                {t.showcaseTitleHighlight}
               </span>
             </h3>
             <p className="mt-3 max-w-2xl text-sm leading-[1.75] text-[#B9B3C3] sm:text-base">
-              Whether you are standing at a crossroads or simply seeking quiet
-              clarity, choose a proposed reading theme below to pre-fill your
-              consultation inquiry.
+              {t.showcaseBody}
             </p>
           </div>
         </motion.div>
 
-        {/* Interactive Tarot Category Cards */}
+        {/* Interactive Tarot Category Cards (without Duration TBD / Fee) */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {tarotCategories.map((item, idx) => {
             const Icon = SYMBOL_ICONS[item.symbol];
+            const cardTitle = lang === "hi" ? item.titleHi : item.title;
+            const cardDesc =
+              lang === "hi" ? item.descriptionHi : item.description;
+
             return (
               <motion.article
                 key={item.id}
@@ -117,26 +124,26 @@ export function TarotSection({ onSelectCategory }: TarotSectionProps) {
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <span className="rounded-full border border-[#30223D] bg-[#08050D]/80 px-3 py-1 text-[11px] font-medium tracking-wide text-[#B9B3C3]">
-                      {item.status}
+                      {t.statusProposed}
                     </span>
                   </div>
 
                   <h3 className="font-display text-2xl font-medium text-white transition-colors group-hover:text-[#F4C76A]">
-                    {item.title}
+                    {cardTitle}
                   </h3>
 
                   <p className="mt-3 text-sm leading-[1.7] text-[#B9B3C3]">
-                    {item.description}
+                    {cardDesc}
                   </p>
                 </div>
 
                 <div className="mt-6 border-t border-[#30223D]/70 pt-5">
                   <a
                     href="#book"
-                    onClick={() => onSelectCategory(item.title)}
+                    onClick={() => onSelectCategory(item.id)}
                     className="inline-flex w-full items-center justify-between rounded-full border border-[#30223D] bg-[#08050D]/70 px-4 py-2.5 text-xs font-semibold tracking-wide text-white transition-all duration-300 group-hover:border-[#A020F0]/70 group-hover:bg-[#8500F5]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A020F0]"
                   >
-                    <span>Book Reading</span>
+                    <span>{t.bookReading}</span>
                     <ArrowUpRight
                       className="h-4 w-4 text-[#F4C76A] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       aria-hidden="true"
