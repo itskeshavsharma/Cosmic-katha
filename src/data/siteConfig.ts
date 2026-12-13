@@ -14,7 +14,8 @@ export const siteConfig = {
   consultationDisclaimer:
     "Tarot and spiritual sessions at Cosmic Katha are offered for personal reflection, mindfulness, and insight. They do not guarantee future outcomes and are not a substitute for professional medical, legal, or financial advice.",
   socialLinks: {
-    instagram: "",
+    instagram: "https://www.instagram.com/_preetisharma05/",
+    instagramHandle: "@_preetisharma05",
     youtube: "",
     email: "",
   },

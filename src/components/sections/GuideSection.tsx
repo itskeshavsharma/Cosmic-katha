@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Feather, Heart, Sparkles } from "lucide-react";
+import { ExternalLink, Feather, Heart, Instagram, Sparkles } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 import { SectionHeader } from "@/components/celestial/SectionShell";
 
@@ -149,6 +149,21 @@ export function GuideSection() {
                   </div>
                 );
               })}
+            </div>
+
+            <div className="mt-7">
+              <a
+                href={siteConfig.socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 rounded-full border border-[#30223D] bg-[#08050D]/80 px-5 py-2.5 text-xs font-semibold tracking-wide text-white transition-all duration-300 hover:border-[#A020F0] hover:bg-[#210B39]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C76A]"
+              >
+                <Instagram className="h-4 w-4 text-[#F4C76A]" aria-hidden="true" />
+                <span>
+                  See Our Tarot Work on Instagram ({siteConfig.socialLinks.instagramHandle})
+                </span>
+                <ExternalLink className="h-3.5 w-3.5 text-[#B9B3C3]" aria-hidden="true" />
+              </a>
             </div>
           </motion.div>
         </div>

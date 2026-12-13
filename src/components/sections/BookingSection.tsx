@@ -7,6 +7,7 @@ import {
   Copy,
   ExternalLink,
   Globe,
+  Instagram,
   MapPin,
   MessageCircle,
   Sparkles,
@@ -91,13 +92,13 @@ export function BookingSection({
           description="Select your preferred reading category, share a few details, and send your inquiry directly to Ms. Preeti Sharma via WhatsApp."
         />
 
-        {/* Consultation Info & Studio Location Strip */}
+        {/* Consultation Info, Instagram & Studio Location Strip */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto mb-8 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2"
+          className="mx-auto mb-8 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3"
         >
           <div className="cosmic-card flex items-start gap-4 rounded-2xl p-5">
             <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#30223D] bg-[#210B39]/60 text-[#F4C76A]">
@@ -113,6 +114,35 @@ export function BookingSection({
               </p>
             </div>
           </div>
+
+          <a
+            href={siteConfig.socialLinks.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cosmic-card cosmic-card-hover group flex items-start gap-4 rounded-2xl p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C76A]"
+          >
+            <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#30223D] bg-[#210B39]/60 text-[#F4C76A]">
+              <Instagram className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-xl font-medium text-white transition-colors group-hover:text-[#F4C76A]">
+                  Instagram Work
+                </h3>
+                <ExternalLink
+                  className="h-4 w-4 text-[#F4C76A] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-[#B9B3C3]">
+                Explore readings, insights, and tarot work on{" "}
+                <span className="text-[#F4C76A]">
+                  {siteConfig.socialLinks.instagramHandle}
+                </span>
+                .
+              </p>
+            </div>
+          </a>
 
           <a
             href={siteConfig.mapsLocationUrl}

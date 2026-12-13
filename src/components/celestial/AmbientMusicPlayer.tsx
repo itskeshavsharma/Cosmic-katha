@@ -15,45 +15,67 @@ export function AmbientMusicPlayer() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.volume = 0.28;
+    audio.volume = 0.55;
+    audio.load();
+
+    const unlockEvents = [
+      "pointerdown",
+      "touchstart",
+      "touchmove",
+      "wheel",
+      "scroll",
+      "mousemove",
+      "keydown",
+      "click",
+    ] as const;
+
+    const cleanupListeners = () => {
+      unlockEvents.forEach((evt) =>
+        window.removeEventListener(evt, handleUnlock, true)
+      );
+      audio.removeEventListener("loadeddata", onMediaReady);
+      audio.removeEventListener("canplay", onMediaReady);
+    };
 
     const tryStartPlayback = async () => {
       if (userMutedRef.current || !audioRef.current) return false;
-      if (!audioRef.current.paused) return true;
+      if (!audioRef.current.paused) {
+        cleanupListeners();
+        return true;
+      }
       try {
         await audioRef.current.play();
+        cleanupListeners();
         return true;
       } catch {
         return false;
       }
     };
 
-    tryStartPlayback();
-
-    // Unlock audio immediately on first gesture anywhere if browser blocked initial autoplay
-    const unlockEvents = ["pointerdown", "touchstart", "keydown", "click"] as const;
+    const onMediaReady = () => {
+      tryStartPlayback();
+    };
 
     const handleUnlock = async (e: Event) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest('[data-music-toggle="true"]')) return;
       if (userMutedRef.current) return;
-
-      const started = await tryStartPlayback();
-      if (started) {
-        unlockEvents.forEach((evt) =>
-          window.removeEventListener(evt, handleUnlock, true)
-        );
-      }
+      await tryStartPlayback();
     };
 
+    audio.addEventListener("loadeddata", onMediaReady);
+    audio.addEventListener("canplay", onMediaReady);
+
+    // Try immediate autoplay on mount
+    tryStartPlayback();
+
+    // Also unlock on earliest interaction if browser policy blocks pre-gesture autoplay
     unlockEvents.forEach((evt) =>
       window.addEventListener(evt, handleUnlock, { capture: true, passive: true })
     );
 
     return () => {
-      unlockEvents.forEach((evt) =>
-        window.removeEventListener(evt, handleUnlock, true)
-      );
+      cleanupListeners();
     };
   }, []);
 
@@ -63,7 +85,7 @@ export function AmbientMusicPlayer() {
     if (audio.currentTime >= MAX_LOOP_SECONDS) {
       audio.currentTime = 0;
       if (!userMutedRef.current && audio.paused) {
-        audio.play().catch(() => { });
+        audio.play().catch(() => {});
       }
     }
   };
@@ -73,7 +95,7 @@ export function AmbientMusicPlayer() {
     if (!audio) return;
     audio.currentTime = 0;
     if (!userMutedRef.current) {
-      audio.play().catch(() => { });
+      audio.play().catch(() => {});
     }
   };
 
@@ -105,6 +127,7 @@ export function AmbientMusicPlayer() {
         ref={audioRef}
         src="/audio/tarot-meditation.mp3"
         autoPlay
+        playsInline
         preload="auto"
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleEnded}

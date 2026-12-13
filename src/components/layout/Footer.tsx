@@ -1,5 +1,5 @@
 import React from "react";
-import { ExternalLink, MapPin, MessageCircle } from "lucide-react";
+import { ExternalLink, Instagram, MapPin, MessageCircle } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 import { CosmicLogo } from "@/components/celestial/CosmicLogo";
 
@@ -29,6 +29,16 @@ export function Footer() {
                 >
                   <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{siteConfig.whatsappDisplay}</span>
+                </a>
+                <a
+                  href={siteConfig.socialLinks.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#B9B3C3] transition-colors hover:text-[#F4C76A]"
+                >
+                  <Instagram className="h-3.5 w-3.5 text-[#F4C76A]" aria-hidden="true" />
+                  <span>{siteConfig.socialLinks.instagramHandle}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
                 <a
                   href={siteConfig.mapsLocationUrl}

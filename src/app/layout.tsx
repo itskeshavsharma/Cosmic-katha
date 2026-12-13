@@ -67,6 +67,14 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${manrope.variable} scroll-smooth`}
     >
+      <head>
+        <link
+          rel="preload"
+          href="/audio/tarot-meditation.mp3"
+          as="audio"
+          type="audio/mpeg"
+        />
+      </head>
       <body className="min-h-screen bg-[#08050D] text-white antialiased selection:bg-[#8500F5]/40 selection:text-white">
         <MotionConfig reducedMotion="user">{children}</MotionConfig>
       </body>
